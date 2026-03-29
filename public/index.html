@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Gạch Card</title>
+<style>
+body{
+background:#020617;
+color:white;
+font-family:sans-serif;
+text-align:center;
+}
+.box{
+margin:20px auto;
+width:320px;
+padding:20px;
+border-radius:12px;
+background:#111827;
+}
+input,button{
+padding:10px;
+margin:5px;
+border-radius:6px;
+border:none;
+}
+button{
+background:#22c55e;
+color:white;
+}
+</style>
+</head>
+<body>
+
+<h1>💳 Gạch Card</h1>
+
+<div class="box">
+<h3>Tài khoản</h3>
+<input id="user" placeholder="User"><br>
+<input id="pass" placeholder="Pass"><br>
+<button onclick="reg()">Đăng ký</button>
+<button onclick="login()">Login</button>
+<p id="money"></p>
+</div>
+
+<div class="box">
+<h3>Nạp thẻ</h3>
+<input id="code" placeholder="Nhập mã thẻ"><br>
+<button onclick="nap()">Nạp</button>
+<p id="kq"></p>
+</div>
+
+<div class="box">
+<h3>Lịch sử</h3>
+<button onclick="load()">Xem</button>
+<pre id="his"></pre>
+</div>
+
+<script>
+function reg(){
+fetch("/register",{method:"POST",headers:{'Content-Type':'application/json'},
+body:JSON.stringify({user:user.value,pass:pass.value})})
+.then(r=>r.json()).then(d=>alert(d.msg))
+}
+
+function login(){
+fetch("/login",{method:"POST",headers:{'Content-Type':'application/json'},
+body:JSON.stringify({user:user.value,pass:pass.value})})
+.then(r=>r.json()).then(d=>{
+if(d.ok){
+money.innerText="💰 "+d.money;
+}else alert(d.msg);
+})
+}
+
+function nap(){
+fetch("/napthe",{method:"POST",headers:{'Content-Type':'application/json'},
+body:JSON.stringify({user:user.value,code:code.value})})
+.then(r=>r.json()).then(d=>kq.innerText=d.msg)
+}
+
+function load(){
+fetch("/history?user="+user.value)
+.then(r=>r.json()).then(d=>{
+his.innerText=JSON.stringify(d,null,2)
+})
+}
+</script>
+
+</body>
+</html>
