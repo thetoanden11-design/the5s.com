@@ -1,60 +1,205 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Gạch Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trung tâm nạp thẻ</title>
+
 <style>
 body{
-background:#020617;
-color:white;
-font-family:sans-serif;
-text-align:center;
+  margin:0;
+  font-family:Arial;
+  background:#0f172a;
+  color:white;
 }
-.box{
-margin:20px auto;
-width:320px;
-padding:20px;
-border-radius:12px;
-background:#111827;
+
+/* NAV */
+.nav{
+  background:#020617;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #1f2937;
 }
-input,button{
-padding:10px;
-margin:5px;
-border-radius:6px;
-border:none;
+.logo{color:#22c55e;font-weight:bold}
+
+/* LAYOUT */
+.container{
+  display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  background:#020617;
+  height:100vh;
+  padding:15px;
+}
+.sidebar div{
+  padding:10px;
+  border-radius:8px;
+  margin-top:5px;
+  cursor:pointer;
+}
+.sidebar div:hover{
+  background:#111827;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:20px;
+}
+
+/* CARD */
+.card{
+  background:#111827;
+  padding:20px;
+  border-radius:12px;
+  margin-top:20px;
+}
+
+/* GRID */
+.grid{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.stat{
+  flex:1;
+  min-width:200px;
+  background:#020617;
+  padding:20px;
+  border-radius:10px;
+}
+.money{
+  font-size:22px;
+  color:#22c55e;
+}
+
+/* FORM */
+input,select{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:6px;
+  background:#020617;
+  color:white;
 }
 button{
-background:#22c55e;
-color:white;
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:6px;
+  background:#22c55e;
+  color:white;
+  font-weight:bold;
+}
+
+/* TABLE */
+table{
+  width:100%;
+  margin-top:10px;
+  border-collapse:collapse;
+}
+td,th{
+  border-bottom:1px solid #1f2937;
+  padding:10px;
 }
 </style>
 </head>
+
 <body>
 
-<h1>💳 Gạch Card</h1>
-
-<div class="box">
-<h3>Tài khoản</h3>
-<input id="user" placeholder="User"><br>
-<input id="pass" placeholder="Pass"><br>
-<button onclick="reg()">Đăng ký</button>
-<button onclick="login()">Login</button>
-<p id="money"></p>
+<div class="nav">
+  <div class="logo">💳 Trung Tâm Nạp Thẻ</div>
+  <div id="userShow">Chưa đăng nhập</div>
 </div>
 
-<div class="box">
-<h3>Nạp thẻ</h3>
-<input id="code" placeholder="Nhập mã thẻ"><br>
-<button onclick="nap()">Nạp</button>
-<p id="kq"></p>
+<div class="container">
+
+<div class="sidebar">
+  <div onclick="tab('home')">🏠 Dashboard</div>
+  <div onclick="tab('nap')">💳 Nạp thẻ</div>
+  <div onclick="tab('his')">📊 Lịch sử</div>
 </div>
 
-<div class="box">
-<h3>Lịch sử</h3>
-<button onclick="load()">Xem</button>
-<pre id="his"></pre>
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="home">
+  <div class="grid">
+    <div class="stat">
+      <h4>Số dư</h4>
+      <div class="money" id="money">0</div>
+    </div>
+    <div class="stat">
+      <h4>Tổng giao dịch</h4>
+      <div id="total">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔐 Đăng nhập</h3>
+    <input id="user" placeholder="Tài khoản">
+    <input id="pass" type="password" placeholder="Mật khẩu">
+    <button onclick="login()">Đăng nhập</button>
+    <button onclick="reg()">Đăng ký</button>
+  </div>
+</div>
+
+<!-- NẠP -->
+<div id="nap" style="display:none">
+  <div class="card">
+    <h3>💳 Nạp thẻ</h3>
+
+    <select id="telco">
+      <option>VIETTEL</option>
+      <option>MOBIFONE</option>
+      <option>VINAPHONE</option>
+    </select>
+
+    <input id="code" placeholder="Mã thẻ">
+    <input id="serial" placeholder="Seri">
+
+    <button onclick="nap()">Nạp ngay</button>
+    <p id="kq"></p>
+  </div>
+</div>
+
+<!-- LỊCH SỬ -->
+<div id="his" style="display:none">
+  <div class="card">
+    <h3>📊 Lịch sử giao dịch</h3>
+    <button onclick="load()">Tải</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Thời gian</th>
+          <th>Số tiền</th>
+        </tr>
+      </thead>
+      <tbody id="table"></tbody>
+    </table>
+
+  </div>
+</div>
+
+</div>
 </div>
 
 <script>
+let currentUser="";
+
+function tab(t){
+  home.style.display="none";
+  nap.style.display="none";
+  his.style.display="none";
+  document.getElementById(t).style.display="block";
+}
+
 function reg(){
 fetch("/register",{method:"POST",headers:{'Content-Type':'application/json'},
 body:JSON.stringify({user:user.value,pass:pass.value})})
@@ -66,21 +211,33 @@ fetch("/login",{method:"POST",headers:{'Content-Type':'application/json'},
 body:JSON.stringify({user:user.value,pass:pass.value})})
 .then(r=>r.json()).then(d=>{
 if(d.ok){
-money.innerText="💰 "+d.money;
-}else alert(d.msg);
+currentUser=user.value;
+money.innerText=d.money;
+userShow.innerText=currentUser;
+}else alert("Sai");
 })
 }
 
 function nap(){
 fetch("/napthe",{method:"POST",headers:{'Content-Type':'application/json'},
-body:JSON.stringify({user:user.value,code:code.value})})
+body:JSON.stringify({
+user:currentUser,
+code:code.value
+})})
 .then(r=>r.json()).then(d=>kq.innerText=d.msg)
 }
 
 function load(){
-fetch("/history?user="+user.value)
+fetch("/history?user="+currentUser)
 .then(r=>r.json()).then(d=>{
-his.innerText=JSON.stringify(d,null,2)
+table.innerHTML="";
+d.forEach(i=>{
+table.innerHTML+=`<tr>
+<td>${i.time}</td>
+<td>${i.amount}</td>
+</tr>`
+});
+total.innerText=d.length;
 })
 }
 </script>
